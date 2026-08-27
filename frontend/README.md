@@ -4,12 +4,29 @@ React + TypeScript + Vite SPA scaffold for Épico **E0** (foundation only).
 
 ## Stack (this folder)
 
-| Piece         | Choice                                                                          |
-| :------------ | :------------------------------------------------------------------------------ |
-| Runtime       | Node.js **≥ 20** (lockfile via npm)                                             |
-| UI            | React + TypeScript (**strict**) + Vite                                          |
-| Components    | Material UI (MUI) — default theme only in E0                                    |
-| Lint / format | **ESLint** + **typescript-eslint** + **Prettier** (no conflicting format rules) |
+| Piece           | Choice                                                                              |
+| :-------------- | :---------------------------------------------------------------------------------- |
+| Runtime         | **Node.js 24** (Active LTS) via **nvm** — pin em `.nvmrc`; mínimo `engines`: `>=20` |
+| Package manager | npm (lockfile versionado)                                                           |
+| UI              | React + TypeScript (**strict**) + Vite                                              |
+| Components      | Material UI (MUI) — default theme only in E0                                        |
+| Lint / format   | **ESLint** + **typescript-eslint** + **Prettier** (no conflicting format rules)     |
+
+## Node / nvm (obrigatório)
+
+Canônico: Diretrizes Técnicas **§7.8** e este `.nvmrc`.
+
+```bash
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+cd frontend
+nvm install   # instala a linha do .nvmrc se faltar
+nvm use
+node -v       # 24.x
+npm install
+```
+
+Agentes (Frontend Executor / Frontend Tester) **devem** carregar o nvm e rodar `nvm use` antes de qualquer `npm`/`npx`. Não confiar no Node que já estiver no `PATH` da IDE.
 
 ## Layout vs future work
 
@@ -23,25 +40,19 @@ React + TypeScript + Vite SPA scaffold for Épico **E0** (foundation only).
 
 ## Scripts
 
-| Script                 | Purpose                                                        |
-| :--------------------- | :------------------------------------------------------------- |
-| `npm run dev`          | Vite dev server                                                |
-| `npm run build`        | `tsc -b` + production bundle                                   |
-| `npm run typecheck`    | TypeScript project references (`tsc -b`)                       |
-| `npm run lint`         | ESLint                                                         |
-| `npm run format:check` | Prettier check                                                 |
-| `npm run format`       | Prettier write                                                 |
-| `npm run test`         | Vitest (`--passWithNoTests` until Frontend Tester adds suites) |
-
-## Setup
-
-```bash
-cd frontend
-# Use Node ≥ 20 (nvm use 24 or equivalent)
-npm install
-```
+| Script                 | Purpose                                                    |
+| :--------------------- | :--------------------------------------------------------- |
+| `npm run dev`          | Vite dev server                                            |
+| `npm run build`        | `tsc -b` + production bundle                               |
+| `npm run typecheck`    | TypeScript project references (`tsc -b`)                   |
+| `npm run lint`         | ESLint                                                     |
+| `npm run format:check` | Prettier check                                             |
+| `npm run format`       | Prettier write                                             |
+| `npm run test`         | Vitest + Testing Library (`src/**/*.{test,spec}.{ts,tsx}`) |
 
 ## Checks (Executor baseline)
+
+Com nvm ativo (`nvm use`):
 
 ```bash
 cd frontend
@@ -53,7 +64,16 @@ npm run build
 
 ## Tests (Frontend Tester)
 
-Vitest + React Testing Library and Playwright smoke live in later TaskList steps (not this scaffold’s acceptance).
+Com nvm ativo (`nvm use`):
+
+```bash
+cd frontend
+npm run test
+```
+
+- Unit/component: Vitest + React Testing Library (ex.: `src/app/App.test.tsx`).
+- E2E smoke Chromium: ver `tests/e2e/README.md` (pacote em `tests/e2e/playwright/`).
+- Checklist QA humano: `tests/e2e/QA-FRONTEND-CHECKLIST-E0.md`.
 
 ## Notes
 

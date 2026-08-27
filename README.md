@@ -62,3 +62,9 @@ ci: add local quality gate script
 ### Remote and branch protection
 
 Creating/configuring the GitHub (or other) **remote**, and **branch protection** on `main` / `dev`, are owned by the **human Architect**, supported by the Conselheiro. They are **not** acceptance criteria for Backend/Frontend/Infra Executors in E0.
+
+## Frontend tests / E2E smoke (E0)
+
+- Unitários: `cd frontend && nvm use && npm run test` (Vitest).
+- Smoke Playwright (Chromium): comandos exatos em [`tests/e2e/README.md`](tests/e2e/README.md).
+- Checklist QA (Frontend) humano: [`tests/e2e/QA-FRONTEND-CHECKLIST-E0.md`](tests/e2e/QA-FRONTEND-CHECKLIST-E0.md).
