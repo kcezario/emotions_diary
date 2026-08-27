@@ -26,3 +26,12 @@ build/
 .env
 .env.*
 !.env.example
+
+# Node / frontend (E0)
+node_modules/
+frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
+.eslintcache
+.npm/
+.vite/
