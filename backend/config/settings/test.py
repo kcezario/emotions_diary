@@ -1,4 +1,10 @@
-"""Test settings baseline (pytest wiring belongs to Backend Tester)."""
+"""Test settings baseline (pytest + pytest-django).
+
+Critical future suites (RLS, row locking, JSONB semantics, concurrent
+transactions) MUST use a real PostgreSQL instance — SQLite is not a permanent
+test strategy for those behaviours (Architecture / Stack / Diretrizes).
+E0 baseline may still inherit the scaffold SQLite DATABASES from base settings.
+"""
 
 from __future__ import annotations
 

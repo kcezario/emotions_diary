@@ -40,7 +40,25 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
-Pytest + pytest-django are owned by **Backend Tester** (US005), not this scaffold step.
+## Tests (Backend Tester)
+
+Configured with **pytest** + **pytest-django** (`tool.pytest.ini_options` in
+`pyproject.toml`). Settings module: `config.settings.test`.
+
+```bash
+cd backend
+uv sync
+uv run pytest
+```
+
+### Database strategy for tests
+
+| Suite | Engine |
+| :--- | :--- |
+| E0 baseline smoke (settings/import sanity) | SQLite via scaffold `base` settings is acceptable |
+| Future critical suites (RLS, locking, JSONB, concurrent TX) | **PostgreSQL real** — SQLite is **not** a permanent strategy |
+
+See also the note in `config/settings/test.py`.
 
 ## Notes
 
