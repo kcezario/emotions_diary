@@ -38,8 +38,8 @@ The intermediate branch is named **`dev`** (not `develop`) for simplicity; its r
 
 ### Merge rules
 
-1. **`feat/*` → `dev`:** merge (prefer squash merge for the feature branch).
-2. **`dev` → `main`:** only via Merge Request / Pull Request, after validation on `dev`.
+1. **`feat/*` → `dev`:** only via Pull Request (prefer squash merge for the feature branch).
+2. **`dev` → `main`:** only via Pull Request, after validation on `dev`.
 3. **No direct pushes** of day-to-day work to `main` or `dev`.
 4. Work branch names: `feat/…`, `fix/…`, `refactor/…`, `test/…`, `docs/…`, `ci/…` as appropriate.
 
