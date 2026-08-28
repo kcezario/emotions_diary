@@ -1,4 +1,4 @@
-# Shared helpers for E1 composition checks. Source after setting ROOT.
+# Shared helpers for composition checks. Source after setting ROOT.
 # shellcheck shell=bash
 # Never prints secret file contents.
 

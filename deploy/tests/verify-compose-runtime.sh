@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# Runtime and lifecycle checks for the E1 composition.
+# Runtime and lifecycle checks for the deployment composition.
 # Never prints secret file contents. Restores deploy/.env and secret files.
 #
 # Usage:
-#   ./deploy/tests/verify-e1-runtime.sh            # runtime on the current stack
-#   ./deploy/tests/verify-e1-runtime.sh lifecycle  # from-zero, persist, address,
-#                                                  # rotation, missing secret, degrade
+#   ./deploy/tests/verify-compose-runtime.sh            # runtime on the current stack
+#   ./deploy/tests/verify-compose-runtime.sh lifecycle  # from-zero, persist, address,
+#                                                       # rotation, missing secret, degrade
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-# shellcheck source=e1-lib.sh
-. "${SCRIPT_DIR}/e1-lib.sh"
+# shellcheck source=compose-check-lib.sh
+. "${SCRIPT_DIR}/compose-check-lib.sh"
 
 cd "${ROOT}"
 load_deploy_env
 
-WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/e1-verify.XXXXXX")"
+WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/compose-verify.XXXXXX")"
 ENV_BACKUP="${WORKDIR}/env.backup"
 cp "${ENV_FILE}" "${ENV_BACKUP}"
 
@@ -141,7 +141,7 @@ PY
 
   printf '\n==> no Whisper/LLM runtime required\n'
   if pgrep -af -i 'whisper|ollama|vllm|llama\.cpp|lmstudio|faster-whisper' \
-    | grep -vE "pgrep|verify-e1"; then
+    | grep -vE "pgrep|verify-compose"; then
     printf 'note: a matching process exists on the host; the stack must still be healthy without depending on it\n'
   else
     pass "no Whisper/LLM-looking process on the host"
@@ -172,7 +172,7 @@ phase_persist() {
   fp_before="$(openssl x509 -in "${WORKDIR}/root-before.crt" -noout -fingerprint -sha256)"
   "${COMPOSE[@]}" exec -T postgres \
     psql -U postgres -d "${EMOTIONS_DIARY_DB_NAME:-emotions_diary}" \
-    -c "CREATE TABLE IF NOT EXISTS infra_e1_verify (k text PRIMARY KEY); INSERT INTO infra_e1_verify VALUES ('persist') ON CONFLICT DO NOTHING;"
+    -c "CREATE TABLE IF NOT EXISTS compose_persist_marker (k text PRIMARY KEY); INSERT INTO compose_persist_marker VALUES ('persist') ON CONFLICT DO NOTHING;"
 
   "${COMPOSE[@]}" down
   "${COMPOSE[@]}" up -d
@@ -186,11 +186,11 @@ phase_persist() {
   local marker
   marker="$("${COMPOSE[@]}" exec -T postgres \
     psql -U postgres -d "${EMOTIONS_DIARY_DB_NAME:-emotions_diary}" -tAc \
-    "SELECT k FROM infra_e1_verify WHERE k='persist'")"
+    "SELECT k FROM compose_persist_marker WHERE k='persist'")"
   [ "${marker}" = "persist" ] || fail "PostgreSQL marker row missing after down/up"
   "${COMPOSE[@]}" exec -T postgres \
     psql -U postgres -d "${EMOTIONS_DIARY_DB_NAME:-emotions_diary}" \
-    -c "DROP TABLE IF EXISTS infra_e1_verify;"
+    -c "DROP TABLE IF EXISTS compose_persist_marker;"
   pass "PostgreSQL data and Caddy CA root survived down/up without -v"
 }
 
@@ -371,4 +371,4 @@ case "${1:-runtime}" in
     ;;
 esac
 
-printf '\nverify-e1-runtime (%s): passed\n' "${1:-runtime}"
+printf '\nverify-compose-runtime (%s): passed\n' "${1:-runtime}"

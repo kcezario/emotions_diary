@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Static E1 checks: compose schema, secrets not versioned, access address not a
-# code literal, provider slot disabled, gitignore, documented host prerequisites.
-# Does not start or stop the stack.
+# Static checks of the deployment composition: compose schema, secrets not
+# versioned, access address not a code literal, provider slot disabled,
+# gitignore, documented host prerequisites. Does not start or stop the stack.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-# shellcheck source=e1-lib.sh
-. "${SCRIPT_DIR}/e1-lib.sh"
+# shellcheck source=compose-check-lib.sh
+. "${SCRIPT_DIR}/compose-check-lib.sh"
 
 cd "${ROOT}"
 
@@ -133,9 +133,9 @@ grep -q 'caddy_data' "${README}" || fail "README missing caddy volume warning"
 grep -q 'host.docker.internal' "${README}" || fail "README missing container-to-host path"
 pass "operational README covers host prerequisites, device release, address change, CA volume"
 
-printf '\n==> E0 scripts still present\n'
+printf '\n==> local quality-gate scripts still present\n'
 [ -x "${ROOT}/deploy/scripts/ci-local.sh" ] || fail "ci-local.sh missing"
 [ -x "${ROOT}/deploy/scripts/ci-e2e.sh" ] || fail "ci-e2e.sh missing"
-pass "E0 scripts under deploy/scripts/ still present"
+pass "ci-local.sh and ci-e2e.sh still present under deploy/scripts/"
 
-printf '\nverify-e1-static: passed\n'
+printf '\nverify-compose-static: passed\n'
