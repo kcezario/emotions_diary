@@ -1,10 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
 /**
- * E0 smoke E2E — Chromium only (Frontend Tester / Diretrizes).
- *
- * Pré-requisito: Node do `frontend/.nvmrc` ativo (nvm use) antes de `npx playwright`.
- * O webServer faz build + preview do frontend na porta 4173.
+ * Requires the Node version from `frontend/.nvmrc` to be active (`nvm use`)
+ * before running, because `webServer` builds and previews the frontend.
  */
 export default defineConfig({
   testDir: '.',

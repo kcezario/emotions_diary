@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { App } from './App'
 import { AppProviders } from './providers/AppProviders'
 
-describe('App shell (E0 placeholder)', () => {
+describe('App shell', () => {
   it('renders the Emotions Diary heading', () => {
     render(
       <AppProviders>
@@ -17,13 +17,13 @@ describe('App shell (E0 placeholder)', () => {
     ).toBeInTheDocument()
   })
 
-  it('renders the scaffold supporting text', () => {
+  it('renders the supporting text', () => {
     render(
       <AppProviders>
         <App />
       </AppProviders>,
     )
 
-    expect(screen.getByText(/Frontend scaffold \(E0\)/i)).toBeInTheDocument()
+    expect(screen.getByText(/under construction/i)).toBeInTheDocument()
   })
 })

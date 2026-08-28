@@ -22,8 +22,6 @@ For commercial licensing inquiries, contact: kcezario.ep@gmail.com
 
 ## Contributing / Git workflow
 
-Canonical rule: Diretrizes Técnicas §6.1 and backlog E0 (US001–US002).
-
 Three lanes:
 
 | Lane | Role |
@@ -47,7 +45,7 @@ The intermediate branch is named **`dev`** (not `develop`) for simplicity; its r
 
 ### Commits
 
-Use **[Conventional Commits](https://www.conventionalcommits.org/)**. Accepted types (Diretrizes Técnicas §6.2):
+Use **[Conventional Commits](https://www.conventionalcommits.org/)**. Accepted types:
 
 `feat`, `fix`, `refactor`, `test`, `docs`, `build`, `ci`, `chore`, `perf`
 
@@ -59,11 +57,7 @@ docs(readme): document feat/dev/main workflow
 ci: add local quality gate script
 ```
 
-### Remote and branch protection
-
-Creating/configuring the GitHub (or other) **remote**, and **branch protection** on `main` / `dev`, are owned by the **human Architect**, supported by the Conselheiro. They are **not** acceptance criteria for Backend/Frontend/Infra Executors in E0.
-
-## Quality gates / CI (E0)
+## Quality gates / CI
 
 Canonical **local** command (no GitHub runner required):
 
@@ -77,16 +71,16 @@ That script is fail-fast and runs, in order: Ruff check + Ruff format check; ESL
 
 | Path | What it is |
 | :--- | :--- |
-| `./deploy/scripts/ci-local.sh` | **Obligatory gate** before merge to `dev` / `main` (lint + unit tests — US007) |
-| `./deploy/scripts/ci-local.sh --with-e2e` | **Complete E0 quality path** (gate + Playwright Chromium smoke — US009) |
+| `./deploy/scripts/ci-local.sh` | **Obligatory gate** before merge to `dev` / `main` (lint + unit tests) |
+| `./deploy/scripts/ci-local.sh --with-e2e` | Complete quality path (gate + Playwright Chromium smoke) |
 
-Running only lint + unit tests (without `--with-e2e`) is a documented faster loop / temporary exception, **not** the silent default for “E0 complete”. Prefer `--with-e2e` before merging feature work from this epic.
+Running only lint + unit tests is the faster loop; prefer `--with-e2e` before merging.
 
-E2E smoke details: [`tests/e2e/README.md`](tests/e2e/README.md). Frontend unit tests: `cd frontend && nvm use && npm run test`. Checklist QA (Frontend) humano: [`tests/e2e/QA-FRONTEND-CHECKLIST-E0.md`](tests/e2e/QA-FRONTEND-CHECKLIST-E0.md).
+E2E smoke details: [`tests/e2e/README.md`](tests/e2e/README.md). Frontend unit tests: `cd frontend && nvm use && npm run test`.
 
 ### Optional git hooks (not the gate)
 
-Hooks are **optional** (Diretrizes A.3). They run a light pre-commit (Ruff, ESLint, Prettier check, typecheck) and must **not** replace `ci-local.sh`.
+Hooks are **optional**. They run a light pre-commit (Ruff, ESLint, Prettier check, typecheck) and must **not** replace `ci-local.sh`.
 
 ```bash
 ./deploy/scripts/install-git-hooks.sh   # opt-in
@@ -97,14 +91,14 @@ Skipping installation does not block development.
 
 ### GitHub Actions = mirror (runner not required)
 
-Workflows under [`.github/workflows/`](.github/workflows/) **mirror** the local scripts. A green remote Actions run is **not** an E0 acceptance criterion (the remote may be absent or unpaid).
+Workflows under [`.github/workflows/`](.github/workflows/) **mirror** the local scripts. The local gate is authoritative; a green remote Actions run is not required (the remote may be absent).
 
 | Job | Mirrors |
 | :--- | :--- |
 | `lint-and-unit` | `./deploy/scripts/ci-local.sh` |
 | `e2e-smoke` | `./deploy/scripts/ci-e2e.sh` (same smoke as `--with-e2e`) |
 
-Triggers: `push` and `pull_request` on `main` and `dev` (US002 lanes). Action versions are pinned to explicit tags (no `latest`).
+Triggers: `push` and `pull_request` on `main` and `dev`. Action versions are pinned to explicit tags (no `latest`).
 
 ### CI local vs GitHub Actions (known differences)
 
@@ -113,10 +107,10 @@ Triggers: `push` and `pull_request` on `main` and `dev` (US002 lanes). Action ve
 | Obligatory gate | `./deploy/scripts/ci-local.sh` | job `lint-and-unit` runs the same script |
 | E2E | only with `--with-e2e` (or `ci-e2e.sh`) | job `e2e-smoke` always defined; runs `ci-e2e.sh` |
 | Job order | `--with-e2e` is sequential (lint+unit, then smoke) | jobs run in parallel |
-| Node | **nvm** + `frontend/.nvmrc` (Diretrizes §7.8) | `actions/setup-node` + the same `.nvmrc` |
+| Node | **nvm** + `frontend/.nvmrc` | `actions/setup-node` + the same `.nvmrc` |
 | Python | local **uv** + 3.13 | `astral-sh/setup-uv` + Python 3.13 |
 | Playwright browsers | `playwright install chromium` | `playwright install --with-deps chromium` (`CI=true`) |
 | Host | developer machine | `ubuntu-latest` **when** a remote runner exists |
-| Remote success | N/A — this **is** the gate | **not required** for E0 acceptance |
+| Remote success | N/A — this **is** the gate | **not required** |
 
-Product Compose (Caddy / Postgres / Redis) is **E1**, not this epic. See [`deploy/README.md`](deploy/README.md).
+Product Compose (Caddy / PostgreSQL / Redis) is not implemented yet. See [`deploy/README.md`](deploy/README.md).

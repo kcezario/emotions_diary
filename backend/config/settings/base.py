@@ -1,4 +1,4 @@
-"""Shared Django settings for the Emotions Diary backend scaffold."""
+"""Shared Django settings for the Emotions Diary backend."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
-SECRET_KEY = "django-insecure-e0-scaffold-change-me-before-any-real-deploy"
+SECRET_KEY = "django-insecure-change-me-before-any-real-deploy"
 
 DEBUG = False
 
@@ -63,8 +63,8 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# SQLite is acceptable only for this E0 scaffold. Product RLS/locking require
-# PostgreSQL (see Architecture / Stack); Compose of product DB is E1+.
+# SQLite is a local convenience only; row-level security and row locking
+# require PostgreSQL.
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",

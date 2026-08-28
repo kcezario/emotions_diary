@@ -1,5 +1,5 @@
 """Cross-cutting helpers shared by Django apps.
 
-Subpackages (db, errors, http, …) are placeholders for later epics.
-No RLS helpers or domain logic in E0.
+Subpackages (db, errors, http, security, …) hold infrastructure concerns only;
+domain logic belongs to the apps under ``apps/``.
 """

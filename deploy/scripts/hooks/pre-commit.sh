@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Optional light pre-commit (Diretrizes A.3 / US004).
+# Optional light pre-commit.
 # Covers: Ruff, ESLint, Prettier check, typecheck.
 # Does NOT run pytest/Vitest/Playwright — those belong to ci-local.sh.
 # This hook is never the only quality gate.

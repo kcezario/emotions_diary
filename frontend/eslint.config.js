@@ -26,6 +26,6 @@ export default tseslint.config(
       ],
     },
   },
-  // Prettier owns formatting — disable ESLint rules that conflict (Diretrizes §1.4)
+  // Prettier owns formatting; disable ESLint rules that conflict with it.
   eslintConfigPrettier,
 )

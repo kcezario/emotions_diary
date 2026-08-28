@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Structural check of GitHub Actions workflows vs the local CI gate (US008, US009).
+# Structural check of GitHub Actions workflows vs the local CI gate.
 # Does not invoke a remote runner.
 set -euo pipefail
 
@@ -60,13 +60,7 @@ grep -q 'ci-local.sh' "${README}" || fail "README missing ci-local.sh"
 grep -q 'mirror' "${README}" || fail "README missing Actions-as-mirror policy"
 pass "README documents job↔script parity and mirror policy"
 
-# E0 must not ship product Compose (E1).
-if [ -f "${ROOT}/deploy/compose.yaml" ] || [ -f "${ROOT}/deploy/compose.yml" ]; then
-  fail "product Compose present under deploy/ — that belongs to E1, not E0"
-fi
-pass "no product Compose under deploy/ (E1 out of scope)"
-
-# Optional hooks are documented and are not the obligatory gate (US004).
+# Optional hooks are documented and are not the obligatory gate.
 # Use grep -F: README/scripts contain glob-like characters (* and backticks).
 grep -Fq 'Optional git hooks (not the gate)' "${README}" \
   || fail "README missing optional-hooks section"
@@ -80,6 +74,7 @@ grep -Fq 'This hook is never the only quality gate' "${ROOT}/deploy/scripts/hook
   || fail "pre-commit.sh must state it is never the only quality gate"
 grep -Fq 'The obligatory gate is always ./deploy/scripts/ci-local.sh' "${ROOT}/deploy/scripts/install-git-hooks.sh" \
   || fail "install-git-hooks.sh must point to ci-local.sh as the obligatory gate"
+
 pass "hooks documented as optional; ci-local.sh remains the only obligatory gate"
 
 printf '\nverify-workflows: all structural checks passed\n'

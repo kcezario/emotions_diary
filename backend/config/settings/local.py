@@ -1,4 +1,4 @@
-"""Local development settings (E0 scaffold)."""
+"""Local development settings."""
 
 from __future__ import annotations
 

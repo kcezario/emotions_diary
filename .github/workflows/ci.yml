@@ -1,8 +1,7 @@
-# Mirror of the local CI gate (US008, US009).
+# Mirror of the local CI gate.
 #
 # Source of truth for developers: ./deploy/scripts/ci-local.sh
-# This workflow is a versioned *mirror*. A successful GitHub-hosted runner is
-# NOT an E0 acceptance criterion (remote may be absent/unpaid).
+# This workflow is a versioned *mirror*; the local gate is authoritative.
 #
 # Local commands:
 #   ./deploy/scripts/ci-local.sh            # lint + unit (job lint-and-unit)

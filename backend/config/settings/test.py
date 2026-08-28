@@ -1,9 +1,8 @@
-"""Test settings baseline (pytest + pytest-django).
+"""Test settings (pytest + pytest-django).
 
-Critical future suites (RLS, row locking, JSONB semantics, concurrent
-transactions) MUST use a real PostgreSQL instance — SQLite is not a permanent
-test strategy for those behaviours (Architecture / Stack / Diretrizes).
-E0 baseline may still inherit the scaffold SQLite DATABASES from base settings.
+Suites covering RLS, row locking, JSONB semantics or concurrent transactions
+must run against a real PostgreSQL instance; SQLite cannot reproduce those
+behaviours.
 """
 
 from __future__ import annotations

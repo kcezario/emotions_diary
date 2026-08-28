@@ -1,7 +1,7 @@
 .cursor/
 docs/
 
-# Python / backend (E0)
+# Python / backend
 .venv/
 venv/
 __pycache__/
@@ -27,7 +27,7 @@ build/
 .env.*
 !.env.example
 
-# Node / frontend (E0)
+# Node / frontend
 node_modules/
 frontend/dist/
 frontend/coverage/

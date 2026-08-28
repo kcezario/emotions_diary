@@ -1,6 +1,6 @@
 # Emotions Diary — Backend
 
-Python **3.13** modular Django monolith scaffold for Épico **E0** (foundation only).
+Python **3.13** modular Django monolith.
 
 ## Stack (this folder)
 
@@ -11,16 +11,15 @@ Python **3.13** modular Django monolith scaffold for Épico **E0** (foundation o
 | Framework | Django **5.2 LTS** + Django REST Framework |
 | Lint / format | **Ruff** (no Black) |
 
-## Layout vs future work
+## Layout
 
-| Path | E0 (now) | Later |
-| :--- | :--- | :--- |
-| `config/` | Settings `base` / `local` / `test`, `urls`, `wsgi`, Celery **stub** | Real Celery, env-based secrets, PostgreSQL |
-| `apps/*` | Installable **AppConfig** placeholders for Architecture §8 boundaries | Models, APIs, services, domain |
-| `common/` | Empty subpackages (`db`, `errors`, `http`, …) | RLS helpers, shared HTTP/errors, etc. |
-| Domain / RLS / pipeline / media | **Not** implemented | Product epics |
+| Path | Contents |
+| :--- | :--- |
+| `config/` | Settings (`base` / `local` / `test`), `urls`, `wsgi`, Celery entrypoint |
+| `apps/*` | One Django app per bounded context |
+| `common/` | Cross-cutting subpackages (`db`, `errors`, `http`, `security`, …) |
 
-Boundary apps present as skeleton: `identity`, `diaries`, `emotions`, `pipeline`, `ai_config`, `media`, `providers`, `history`, `analytics`, `exports`, `notifications`, `audit`.
+Bounded contexts: `identity`, `diaries`, `emotions`, `pipeline`, `ai_config`, `media`, `providers`, `history`, `analytics`, `exports`, `notifications`, `audit`.
 
 ## Setup
 
@@ -29,9 +28,9 @@ cd backend
 uv sync
 ```
 
-Default settings module for local work: `config.settings.local` (SQLite for scaffold only).
+Default settings module for local work: `config.settings.local`.
 
-## Checks (Executor baseline)
+## Local checks
 
 ```bash
 cd backend
@@ -40,7 +39,7 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
-## Tests (Backend Tester)
+## Tests
 
 Configured with **pytest** + **pytest-django** (`tool.pytest.ini_options` in
 `pyproject.toml`). Settings module: `config.settings.test`.
@@ -55,13 +54,12 @@ uv run pytest
 
 | Suite | Engine |
 | :--- | :--- |
-| E0 baseline smoke (settings/import sanity) | SQLite via scaffold `base` settings is acceptable |
-| Future critical suites (RLS, locking, JSONB, concurrent TX) | **PostgreSQL real** — SQLite is **not** a permanent strategy |
+| Settings/import sanity | SQLite is acceptable |
+| RLS, row locking, JSONB semantics, concurrent transactions | **Real PostgreSQL** — SQLite cannot reproduce these behaviours |
 
 See also the note in `config/settings/test.py`.
 
 ## Notes
 
-- No Docker Compose of product services here (E1).
-- No JWT — session + CSRF remains the auth direction (Stack / Architecture).
-- Do not treat SQLite as the long-term DB strategy where RLS/locking matter.
+- Authentication is session + CSRF; no JWT.
+- SQLite is a local convenience only, not the target database.

@@ -17,7 +17,7 @@ require_cmd() {
   command -v "$1" >/dev/null 2>&1 || die "required command not found: $1"
 }
 
-# Node 24.x from frontend/.nvmrc (Diretrizes §7.8).
+# Node version comes from frontend/.nvmrc.
 # Local: nvm. GitHub Actions: actions/setup-node already on PATH.
 activate_node() {
   local expected
@@ -34,11 +34,11 @@ activate_node() {
     local major
     major="$(node -v | sed -E 's/^v([0-9]+).*/\1/')"
     if [ "${major}" != "${expected}" ] && [ "${major}" != "${expected%%.*}" ]; then
-      die "Node $(node -v) on PATH does not match frontend/.nvmrc (${expected}). Install nvm (Diretrizes §7.8) or use a runner with Node ${expected}.x."
+      die "Node $(node -v) on PATH does not match frontend/.nvmrc (${expected}). Install nvm or use a runner with Node ${expected}.x."
     fi
     printf 'Using Node %s from PATH (matches frontend/.nvmrc=%s)\n' "$(node -v)" "${expected}"
   else
-    die "nvm not found and no Node on PATH. Install nvm (Diretrizes §7.8) or provide Node ${expected}.x."
+    die "nvm not found and no Node on PATH. Install nvm or provide Node ${expected}.x."
   fi
 
   require_cmd node

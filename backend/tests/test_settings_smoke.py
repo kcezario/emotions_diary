@@ -1,4 +1,4 @@
-"""Baseline smoke tests — E0 foundation (no product domain)."""
+"""Smoke tests for the Django settings and application registry."""
 
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Opt-in installer for the light pre-commit hook (US004 / Diretrizes A.3).
+# Opt-in installer for the light pre-commit hook.
 # Optional: skipping this script does not block development.
 # The obligatory gate is always ./deploy/scripts/ci-local.sh
 set -euo pipefail
@@ -25,11 +25,11 @@ cat <<EOF
 Installed optional git hook: .git/hooks/pre-commit
   → ${ROOT}/deploy/scripts/hooks/pre-commit.sh
 
-This hook is OPTIONAL (Diretrizes A.3). It runs Ruff + ESLint + Prettier check +
-typecheck only. It is NOT the merge gate.
+This hook is OPTIONAL. It runs Ruff + ESLint + Prettier check + typecheck only.
+It is NOT the merge gate.
 
-Obligatory gate:  ./deploy/scripts/ci-local.sh
-Complete E0 path: ./deploy/scripts/ci-local.sh --with-e2e
+Obligatory gate: ./deploy/scripts/ci-local.sh
+Complete path:   ./deploy/scripts/ci-local.sh --with-e2e
 
 Uninstall: rm .git/hooks/pre-commit
 EOF

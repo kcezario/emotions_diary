@@ -8,7 +8,7 @@ type AppProvidersProps = {
   children: ReactNode
 }
 
-/** Minimal providers for the E0 shell. Query/i18n/router arrive with product epics. */
+/** Application-wide providers. Router, data fetching and i18n are added here. */
 export function AppProviders({ children }: AppProvidersProps) {
   return <ThemeProvider theme={appTheme}>{children}</ThemeProvider>
 }

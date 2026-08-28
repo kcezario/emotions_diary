@@ -1,4 +1,4 @@
-"""Root URL configuration — no product routes in E0."""
+"""Root URL configuration."""
 
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Playwright Chromium smoke only (US009). Called by ci-local.sh --with-e2e
+# Playwright Chromium smoke only. Called by ci-local.sh --with-e2e
 # and by the GitHub Actions e2e-smoke job.
 set -euo pipefail
 

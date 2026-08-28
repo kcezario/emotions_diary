@@ -1,18 +1,18 @@
-# E2E — Playwright (E0)
+# E2E — Playwright
 
-Smoke tests for the Emotions Diary monorepo. Primary browser: **Chromium**.
+End-to-end tests for the Emotions Diary monorepo. Primary browser: **Chromium**.
 
 ## Layout
 
 | Path | Purpose |
 | :--- | :--- |
 | `tests/e2e/playwright/` | Playwright package (config + specs) |
-| `tests/e2e/playwright/smoke.spec.ts` | E0 root/placeholder smoke |
+| `tests/e2e/playwright/smoke.spec.ts` | Application root smoke test |
 | `frontend/` | App under test (Vite preview via webServer) |
 
 ## Prerequisites
 
-1. **Node 24** via nvm (canonical: `frontend/.nvmrc`):
+1. **Node 24** via nvm (source of truth: `frontend/.nvmrc`):
 
 ```bash
 export NVM_DIR="$HOME/.nvm"
@@ -48,10 +48,9 @@ npx playwright test --project=chromium
 
 The config starts `frontend` via `npm run build` + `npm run preview` on `http://127.0.0.1:4173` (unless a server is already reused locally).
 
-Expected: exit **0**; heading **Emotions Diary** and scaffold text visible.
+Expected: exit **0**; the application heading is visible.
 
 ## Notes
 
-- E0 covers scaffold smoke only — no product journeys (diary, audio, review).
-- CI local with E2E (`deploy/scripts` `--with-e2e`) is owned by **Infra** in later TL-E0 steps; this package is the suite those scripts call.
+- `./deploy/scripts/ci-local.sh --with-e2e` (and `ci-e2e.sh`) run this same suite.
 - Artifacts (`test-results/`, `playwright-report/`) are gitignored.
