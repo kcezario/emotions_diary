@@ -57,7 +57,36 @@ docs(readme): document feat/dev/main workflow
 ci: add local quality gate script
 ```
 
+## Running the application
+
+The deployment stack is a single-host Docker Compose composition: an HTTPS edge
+(Caddy) in front of the Django application, PostgreSQL and Redis.
+
+```bash
+cp deploy/.env.example deploy/.env   # set the access address
+./deploy/scripts/prepare-host.sh     # host directories and secret files
+docker compose -f deploy/compose.yaml up -d --build
+```
+
+The application is then served at `https://<access address>`.
+
+Read [`deploy/README.md`](deploy/README.md) before the first start. It covers
+the host prerequisites without which the stack runs but stays unreachable from
+the network, how to release a device for the internal certificate authority
+(desktop, Android, iPhone), what to do when the host address changes, and the
+predictable failures.
+
+Two points worth knowing up front:
+
+- Verifying access on `localhost` proves nothing. The stack is only reachable
+  from the network once the host prerequisites are met, and the check that
+  counts is a response obtained from a second device at the host address.
+- Never remove the edge's data volume. The certificate authority root lives
+  there, and losing it forces every device to install the certificate again.
+
 ## Quality gates / CI
+
+The gate below needs no Docker.
 
 Canonical **local** command (no GitHub runner required):
 
