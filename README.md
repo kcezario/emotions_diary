@@ -141,5 +141,3 @@ Triggers: `push` and `pull_request` on `main` and `dev`. Action versions are pin
 | Playwright browsers | `playwright install chromium` | `playwright install --with-deps chromium` (`CI=true`) |
 | Host | developer machine | `ubuntu-latest` **when** a remote runner exists |
 | Remote success | N/A — this **is** the gate | **not required** |
-
-Product Compose (Caddy / PostgreSQL / Redis) is not implemented yet. See [`deploy/README.md`](deploy/README.md).
