@@ -1,0 +1,66 @@
+# Mirror of the local CI gate.
+#
+# Source of truth for developers: ./deploy/scripts/ci-local.sh
+# This workflow is a versioned *mirror*; the local gate is authoritative.
+#
+# Local commands:
+#   ./deploy/scripts/ci-local.sh            # lint + unit (job lint-and-unit)
+#   ./deploy/scripts/ci-e2e.sh              # Playwright Chromium (job e2e-smoke)
+#   ./deploy/scripts/ci-local.sh --with-e2e # sequential complete path
+#
+# Known differences vs local: see root README.md ("CI local vs GitHub Actions").
+
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-unit:
+    name: lint + unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v10.0.1
+        with:
+          python-version: "3.13"
+          enable-cache: true
+
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Local CI gate (lint + unit)
+        run: ./deploy/scripts/ci-local.sh
+
+  e2e-smoke:
+    name: E2E smoke (Chromium)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            tests/e2e/playwright/package-lock.json
+
+      - name: Playwright Chromium smoke
+        run: ./deploy/scripts/ci-e2e.sh
+        env:
+          CI: true
