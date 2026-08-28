@@ -1,0 +1,52 @@
+# HTTPS edge for the single-host deployment.
+#
+# The access address is configuration: it arrives as an environment variable and
+# is never written here as a literal. The same value feeds ALLOWED_HOSTS, the
+# CSRF trusted origins and the Secure cookies on the application side.
+{
+	# Reachable only from inside this container; used by the health check.
+	admin 127.0.0.1:2019
+
+	# Clients that connect to a bare address send no server name, so the
+	# certificate to present has to be named explicitly.
+	default_sni {$EMOTIONS_DIARY_ACCESS_HOST}
+}
+
+https://{$EMOTIONS_DIARY_ACCESS_HOST} {
+	# Certificate issued by Caddy's own internal CA. No domain, no DNS
+	# provider credential and no internet access are involved. The CA root
+	# lives in the persistent /data volume.
+	tls {
+		issuer internal
+		protocols tls1.2 tls1.3
+	}
+
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		-Server
+	}
+
+	# Infrastructure health check. Inert for an unauthenticated visitor.
+	handle /health/* {
+		reverse_proxy backend:8000
+	}
+
+	handle /admin/* {
+		reverse_proxy backend:8000
+	}
+
+	# Built frontend. Unknown paths fall back to the entry document so client
+	# routing keeps working.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# Plain HTTP is never a normal way in: the site above is declared as https, so
+# Caddy answers port 80 with a redirect to HTTPS and nothing else.

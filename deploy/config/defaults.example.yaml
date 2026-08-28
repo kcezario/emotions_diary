@@ -1,0 +1,46 @@
+# Non-secret deployment seed.
+#
+# Starting point for the operational values of an installation. Nothing here is
+# a secret: secrets are files mounted from the directory configured in
+# deploy/.env, never values in a versioned file.
+#
+# This file is an example. Copy it to deploy/config/defaults.yaml and adjust.
+# That copy is ignored by git.
+#
+# Scope note: these values are a deployment seed only. Making the database the
+# source of truth for operational configuration is later work; until then the
+# effective values used by the running stack come from deploy/.env.
+
+locale:
+  # Interface languages the installation intends to offer.
+  default: pt-BR
+  available:
+    - pt-BR
+    - en
+    - es
+  timezone: America/Sao_Paulo
+
+data:
+  # Path, inside the application container, of the private data the
+  # application owns. Kept configurable so an encrypted mount can host it.
+  private_root: /var/lib/emotions-diary/private
+
+providers:
+  # Runtime-neutral endpoints. Both are placeholders and are not usable as
+  # written. A provider may run on this host, outside the composition,
+  # including on the GPU; containers reach the host at host.docker.internal.
+  # Keep these endpoints on a restricted local channel and require TLS if the
+  # traffic crosses a host boundary.
+  transcription_endpoint: ""
+  llm_endpoint: ""
+
+secrets:
+  # Names of the files expected in the secrets directory. Values live only in
+  # those files, outside this repository. Listed here for reference.
+  required:
+    - secret_key
+    - db_password
+    - db_superuser_password
+  # The key of an encrypted volume is not one of these. It belongs to the
+  # operating system and the operator, and is managed neither by the
+  # application nor by the composition.

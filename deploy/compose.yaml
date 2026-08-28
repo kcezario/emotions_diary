@@ -1,0 +1,188 @@
+# Single-host deployment stack: HTTPS edge, application, database, broker.
+#
+# Configuration comes from deploy/.env (see .env.example). Secrets come from
+# files under EMOTIONS_DIARY_SECRETS_DIR, outside this repository.
+#
+#   docker compose -f deploy/compose.yaml up -d --build
+#
+# Only the edge publishes ports. PostgreSQL and Redis stay on the internal
+# network and are not reachable from the local network.
+
+name: emotions-diary
+
+services:
+  # HTTPS edge. Terminates TLS with Caddy's internal CA, serves the built
+  # frontend and forwards application routes to the backend.
+  caddy:
+    build:
+      context: ..
+      dockerfile: deploy/caddy/Dockerfile
+    restart: unless-stopped
+    environment:
+      EMOTIONS_DIARY_ACCESS_HOST: ${EMOTIONS_DIARY_ACCESS_HOST:?set the access address in deploy/.env}
+    ports:
+      - "${EMOTIONS_DIARY_ACCESS_PORT:-443}:443"
+      - "80:80"
+    volumes:
+      # The internal CA root lives here. Never remove this volume: a new root
+      # forces every released device to install the certificate again.
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - egress
+      - internal
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:2019/config/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Django application. Applies migrations on start, then serves over the
+  # internal network only.
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.deployment
+      EMOTIONS_DIARY_ACCESS_HOST: ${EMOTIONS_DIARY_ACCESS_HOST:?set the access address in deploy/.env}
+      EMOTIONS_DIARY_ACCESS_PORT: ${EMOTIONS_DIARY_ACCESS_PORT:-443}
+      EMOTIONS_DIARY_DB_NAME: ${EMOTIONS_DIARY_DB_NAME:-emotions_diary}
+      EMOTIONS_DIARY_DB_USER: ${EMOTIONS_DIARY_DB_USER:-emotions_diary}
+      EMOTIONS_DIARY_DB_HOST: postgres
+      EMOTIONS_DIARY_DB_PORT: "5432"
+      EMOTIONS_DIARY_BROKER_URL: ${EMOTIONS_DIARY_BROKER_URL:-redis://redis:6379/0}
+      EMOTIONS_DIARY_PRIVATE_DATA_ROOT: /var/lib/emotions-diary/private
+      # Runtime-neutral provider endpoints. Configuration only: no client,
+      # contract or call exists in the application.
+      EMOTIONS_DIARY_TRANSCRIPTION_ENDPOINT: ${EMOTIONS_DIARY_TRANSCRIPTION_ENDPOINT:-}
+      EMOTIONS_DIARY_LLM_ENDPOINT: ${EMOTIONS_DIARY_LLM_ENDPOINT:-}
+    secrets:
+      - secret_key
+      - db_password
+    volumes:
+      - private_data:/var/lib/emotions-diary/private
+    # Lets the application reach a transcription or language model service
+    # running on the host, outside the composition, without a GPU in Compose.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      # No port is published here; the application stays unreachable from the
+      # local network and only gains an outbound route.
+      - egress
+      - internal
+    healthcheck:
+      test: ["CMD", "python", "/usr/local/bin/healthcheck.py"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    # Must match the owner of the configured data path. Defaults to the uid the
+    # official image uses, which suits a path prepared as root.
+    user: "${EMOTIONS_DIARY_POSTGRES_USER_ID:-70:70}"
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_superuser_password
+      # The cluster lives in a subdirectory the service creates itself, so
+      # initialisation never has to change permissions on the mount point.
+      PGDATA: /var/lib/postgresql/data/pgdata
+      # Consumed by the initialisation script that creates the application
+      # role and its database on first start.
+      APP_DB_NAME: ${EMOTIONS_DIARY_DB_NAME:-emotions_diary}
+      APP_DB_USER: ${EMOTIONS_DIARY_DB_USER:-emotions_diary}
+      APP_DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_superuser_password
+      - db_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    # No published ports: the database is reachable only inside the stack.
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    # No published ports: the broker is reachable only inside the stack.
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+# Optional slot for a containerised provider.
+#
+# Transcription and language model runtimes are expected on the host, where
+# they can use the GPU directly, so no such service is enabled here and the
+# stack requires no GPU. To run one in a container instead, add a service on
+# the `internal` network and point the endpoint configuration in deploy/.env at
+# it, for example:
+#
+#   transcription:
+#     image: <chosen runtime image>
+#     networks: [internal]
+#
+#   EMOTIONS_DIARY_TRANSCRIPTION_ENDPOINT=http://transcription:9000
+#
+# Keep provider endpoints on a restricted local channel. If traffic crosses a
+# host boundary, TLS is mandatory. Never publish them to the local network.
+
+networks:
+  # Outbound path. Carries the published edge ports and lets the application
+  # reach a provider running on the host. Publishes nothing by itself.
+  egress:
+  # Service-to-service traffic with no route out, so the database and the
+  # broker have no outbound connectivity at all.
+  internal:
+    internal: true
+
+volumes:
+  # Holds the internal CA root. Removing it invalidates the certificate every
+  # released device already trusts.
+  caddy_data:
+  caddy_config:
+  # Configurable host path so an encrypted mount can back the database
+  # without changing this composition.
+  postgres_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${EMOTIONS_DIARY_POSTGRES_DATA_PATH:?set the PostgreSQL data path in deploy/.env}
+  # Private data the application owns. The path inside the container is
+  # configurable, so an encrypted mount can host it later.
+  private_data:
+
+secrets:
+  secret_key:
+    file: ${EMOTIONS_DIARY_SECRETS_DIR:?set the secrets directory in deploy/.env}/secret_key
+  db_password:
+    file: ${EMOTIONS_DIARY_SECRETS_DIR:?set the secrets directory in deploy/.env}/db_password
+  db_superuser_password:
+    file: ${EMOTIONS_DIARY_SECRETS_DIR:?set the secrets directory in deploy/.env}/db_superuser_password
