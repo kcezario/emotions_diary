@@ -6,6 +6,8 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
+# Development and test convenience only. Deployment loads the real value from
+# a secret file; see config/settings/deployment.py.
 SECRET_KEY = "django-insecure-change-me-before-any-real-deploy"
 
 DEBUG = False
@@ -106,3 +108,20 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.SessionAuthentication",
     ],
 }
+
+# Dependencies reported by the health check. Deployment declares the full set.
+HEALTH_CHECK_COMPONENTS = ("database",)
+
+HEALTH_CHECK_TIMEOUT_SECONDS = 2
+
+# Message broker transport. Only deployment points this at a running Redis.
+BROKER_URL: str | None = None
+
+# Runtime-neutral provider endpoints. No client, contract or call exists yet.
+TRANSCRIPTION_ENDPOINT: str | None = None
+
+LLM_ENDPOINT: str | None = None
+
+# Root of the private data the backend owns. Deployment makes it configurable
+# so an encrypted mount can host it without rewriting configuration.
+PRIVATE_DATA_ROOT = BASE_DIR / "var" / "private"
