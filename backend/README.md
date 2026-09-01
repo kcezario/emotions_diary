@@ -21,6 +21,16 @@ Python **3.13** modular Django monolith.
 
 Bounded contexts: `identity`, `diaries`, `emotions`, `pipeline`, `ai_config`, `media`, `providers`, `history`, `analytics`, `exports`, `notifications`, `audit`.
 
+## Identity and session (E2)
+
+- Custom user model: `AUTH_USER_MODEL = identity.User` (login by **username**, not email).
+- Session authentication: cookie `HttpOnly`/`Secure` (deployment) + CSRF on mutations.
+- Defaults: 8 h inactivity (`EMOTIONS_DIARY_SESSION_COOKIE_AGE`), throttling
+  `5/min` per origin and `20/h` per username (`EMOTIONS_DIARY_LOGIN_THROTTLE_*`).
+- API under `/api/v1/`: `auth/login`, `auth/logout`, `auth/session`, `auth/csrf`, `me/`,
+  `me/preferences/`.
+- First `super_admin`: see `docs/SUPER_ADMIN_BOOTSTRAP.md`.
+
 ## Setup
 
 ```bash

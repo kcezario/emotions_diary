@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from common.utils.env import get_env_int
+
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+AUTH_USER_MODEL = "identity.User"
 
 # Development and test convenience only. Deployment loads the real value from
 # a secret file; see config/settings/deployment.py.
@@ -107,7 +111,20 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
     ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
 }
+
+# Session. Numeric values are configuration, not scattered literals.
+SESSION_COOKIE_AGE = get_env_int("session_cookie_age", 28800)
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+
+LOGIN_THROTTLE_ORIGIN_PER_MINUTE = get_env_int("login_throttle_origin_per_minute", 5)
+LOGIN_THROTTLE_USERNAME_PER_HOUR = get_env_int("login_throttle_username_per_hour", 20)
 
 # Dependencies reported by the health check. Deployment declares the full set.
 HEALTH_CHECK_COMPONENTS = ("database",)
