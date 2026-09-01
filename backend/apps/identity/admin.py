@@ -52,6 +52,7 @@ class UserAdmin(DjangoUserAdmin):
     list_display = ("username", "email", "functional_role", "is_active", "is_staff")
     list_filter = ("functional_role", "is_active", "is_staff")
     search_fields = ("username", "email")
+    readonly_fields = ("last_login", "date_joined")
     fieldsets = (
         (None, {"fields": ("username", "password")}),
         ("Contact", {"fields": ("email", "whatsapp")}),
@@ -88,6 +89,8 @@ class UserAdmin(DjangoUserAdmin):
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
+        if obj is None:
+            return form
 
         class RequestBoundUserAdminForm(form):
             def __init__(self, *args, **inner_kwargs):
