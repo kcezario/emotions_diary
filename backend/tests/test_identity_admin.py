@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 from django.contrib.admin.sites import AdminSite
 from django.contrib.auth.models import AnonymousUser
@@ -12,6 +14,14 @@ from django.urls import reverse
 from apps.identity.admin import UserAdmin, UserAdminForm
 from apps.identity.constants import FunctionalRole
 from apps.identity.models import User
+
+_CSRF_INPUT = re.compile(r'name="csrfmiddlewaretoken" value="([^"]+)"')
+
+
+def _csrf_token_from(response) -> str:
+    match = _CSRF_INPUT.search(response.content.decode())
+    assert match is not None, "CSRF token not found in admin form response"
+    return match.group(1)
 
 
 @pytest.mark.django_db
@@ -33,6 +43,61 @@ def test_super_admin_can_open_user_changelist(make_user, django_client) -> None:
     response = django_client.get("/admin/identity/user/")
 
     assert response.status_code == 200
+
+
+@pytest.mark.django_db
+def test_super_admin_can_open_user_creation_form(make_user, django_client) -> None:
+    super_admin = make_user(username="root", functional_role=FunctionalRole.SUPER_ADMIN)
+    django_client.force_login(super_admin)
+
+    response = django_client.get("/admin/identity/user/add/")
+
+    assert response.status_code == 200
+
+
+@pytest.mark.django_db
+def test_super_admin_can_create_user_via_admin_http(
+    make_user,
+    django_client,
+    user_password,
+) -> None:
+    super_admin = make_user(username="root", functional_role=FunctionalRole.SUPER_ADMIN)
+    django_client.force_login(super_admin)
+    add_page = django_client.get("/admin/identity/user/add/")
+
+    response = django_client.post(
+        "/admin/identity/user/add/",
+        data={
+            "csrfmiddlewaretoken": _csrf_token_from(add_page),
+            "username": "newaccount",
+            "email": "newaccount@example.com",
+            "whatsapp": "",
+            "functional_role": FunctionalRole.USER,
+            "password1": user_password,
+            "password2": user_password,
+            "is_active": "on",
+        },
+        follow=True,
+    )
+
+    assert response.status_code == 200
+    created = User.objects.get(username="newaccount")
+    assert created.email == "newaccount@example.com"
+    assert created.preferences.language_code == "pt-BR"
+
+
+@pytest.mark.django_db
+def test_super_admin_can_open_user_change_form(make_user, django_client) -> None:
+    super_admin = make_user(username="root", functional_role=FunctionalRole.SUPER_ADMIN)
+    target = make_user(username="target", email="target@example.com")
+    django_client.force_login(super_admin)
+
+    response = django_client.get(f"/admin/identity/user/{target.pk}/change/")
+
+    assert response.status_code == 200
+    content = response.content.decode()
+    assert "date_joined" in content
+    assert target.username in content
 
 
 @pytest.mark.django_db
