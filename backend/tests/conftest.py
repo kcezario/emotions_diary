@@ -96,3 +96,88 @@ def python_sources() -> Callable[..., list[Path]]:
 def production_sources() -> list[Path]:
     """Return every production Python source file of the backend."""
     return _python_sources("config", "common", "apps")
+
+
+@pytest.fixture
+def user_password() -> str:
+    return "test-password-123"
+
+
+@pytest.fixture
+def make_user(db, user_password):
+    """Return a factory that creates users with provisioned preferences."""
+
+    from apps.identity.constants import FunctionalRole
+    from apps.identity.models import User
+
+    def _make_user(
+        *,
+        username: str = "testuser",
+        email: str | None = None,
+        password: str | None = None,
+        functional_role: str = FunctionalRole.USER,
+        **extra_fields,
+    ) -> User:
+        resolved_email = email or f"{username}@example.com"
+        creator = (
+            User.objects.create_superuser
+            if functional_role == FunctionalRole.SUPER_ADMIN
+            else User.objects.create_user
+        )
+        if functional_role == FunctionalRole.ADMIN:
+            extra_fields.setdefault("is_staff", True)
+        return creator(
+            username=username,
+            email=resolved_email,
+            password=password or user_password,
+            functional_role=functional_role,
+            **extra_fields,
+        )
+
+    return _make_user
+
+
+@pytest.fixture
+def api_client():
+    from rest_framework.test import APIClient
+
+    return APIClient()
+
+
+@pytest.fixture
+def django_client():
+    from django.test import Client
+
+    return Client(enforce_csrf_checks=True)
+
+
+@pytest.fixture
+def csrf_api_client(api_client):
+    """API client with a CSRF cookie primed for unsafe requests."""
+
+    api_client.get("/api/v1/auth/csrf/")
+    return api_client
+
+
+@pytest.fixture
+def authenticated_api_client(csrf_api_client, make_user, user_password):
+    """Return an API client logged in as the default test user."""
+
+    user = make_user()
+    response = csrf_api_client.post(
+        "/api/v1/auth/login/",
+        {"username": user.username, "password": user_password},
+        format="json",
+    )
+    assert response.status_code == 200
+    return csrf_api_client, user
+
+
+@pytest.fixture(autouse=True)
+def _clear_login_throttle_cache():
+    """Keep login throttle counters from leaking between tests."""
+    from django.core.cache import cache
+
+    cache.clear()
+    yield
+    cache.clear()
